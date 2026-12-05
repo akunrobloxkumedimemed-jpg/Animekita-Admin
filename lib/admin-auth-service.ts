@@ -21,7 +21,7 @@ export interface AdminAccount {
 export const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: "admin-super-01",
-    username: "Super Admin Animeplay",
+    username: "Animeplay",
     email: "admin@animeplay.com",
     password: "risadalfarisi",
     role: "super_admin",
