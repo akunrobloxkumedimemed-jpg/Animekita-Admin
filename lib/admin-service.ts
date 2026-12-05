@@ -246,7 +246,7 @@ export async function adminApproveTransaction(params: {
       const { data: rpcRes, error: rpcErr } = await supabase.rpc("admin_approve_topup_transaction", {
         p_transaction_id: tx.id,
         p_admin_id: params.admin.id || "admin-super-01",
-        p_admin_email: params.admin.email || "admin@nuenime.com",
+        p_admin_email: params.admin.email || "admin@animeplay.com",
       });
 
       if (!rpcErr && rpcRes && (rpcRes as any).success) {
@@ -351,7 +351,7 @@ export async function adminRejectTransaction(params: {
         p_transaction_id: tx.id,
         p_reason: params.reason.trim(),
         p_admin_id: params.admin.id || "admin-super-01",
-        p_admin_email: params.admin.email || "admin@nuenime.com",
+        p_admin_email: params.admin.email || "admin@animeplay.com",
       });
       if (!rpcErr && rpcRes && (rpcRes as any).success) {
         rpcDone = true;
@@ -471,7 +471,7 @@ export async function adminReverseTransaction(params: {
         p_transaction_id: tx.id,
         p_reason: params.reason.trim(),
         p_admin_id: params.admin.id || "admin-super-01",
-        p_admin_email: params.admin.email || "admin@nuenime.com",
+        p_admin_email: params.admin.email || "admin@animeplay.com",
       });
       if (!rpcErr && rpcRes && (rpcRes as any).success) {
         rpcDone = true;
@@ -931,7 +931,7 @@ export async function fetchFreshAdminUsersList(search?: string): Promise<AdminUs
 
         list.push({
           id: p.id,
-          email: p.username ? `${p.username}@animeplay.user` : "user@nuenime.com",
+          email: p.username ? `${p.username}@animeplay.user` : "user@animeplay.com",
           username: p.username || "pengguna",
           displayName: p.display_name || p.username || "Pengguna",
           memberNumber: p.member_number ? `#${String(p.member_number).padStart(4, "0")}` : "#0001",
@@ -1011,7 +1011,7 @@ export async function adminAdjustUserBalance(params: {
       p_amount: Math.floor(params.amount),
       p_reason: params.reason.trim(),
       p_admin_id: params.admin.id && params.admin.id.length === 36 ? params.admin.id : "73f6e447-2f8c-4f12-ad94-a737a78e279b",
-      p_admin_email: params.admin.email || "admin@nuenime.com",
+      p_admin_email: params.admin.email || "admin@animeplay.com",
     });
 
     if (!rpcErr && rpcRes && rpcRes.success) {
@@ -3121,7 +3121,7 @@ const DEFAULT_SUPPORT_TICKETS: SupportTicket[] = [
     id: "TCK-8091",
     userId: "guest",
     username: "Tamu Animeplay",
-    userEmail: "guest@nuenime.com",
+    userEmail: "guest@animeplay.com",
     category: "payment",
     subject: "Konfirmasi Transfer QRIS Belum Masuk",
     description: "Saya sudah transfer Rp5.000 untuk paket Standard 5.000 Crystal tapi status masih menunggu verifikasi.",

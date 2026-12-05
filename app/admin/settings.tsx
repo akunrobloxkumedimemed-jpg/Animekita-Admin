@@ -132,7 +132,7 @@ export default function AdminSettingsScreen() {
   const adminActor: AdminUser = useMemo(() => {
     return {
       id: auth.user?.id || "admin-master",
-      email: auth.user?.email || "admin@nuenime.com",
+      email: auth.user?.email || "admin@animeplay.com",
       username: auth.profile?.display_name || auth.profile?.username || "Super Admin",
       role: "super_admin",
     };

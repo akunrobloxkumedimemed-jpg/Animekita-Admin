@@ -418,7 +418,7 @@ export async function getCrystalBalance(userId?: string | null): Promise<number>
         p_amount: 0,
         p_reason: "balance_sync_check",
         p_admin_id: "73f6e447-2f8c-4f12-ad94-a737a78e279b",
-        p_admin_email: "admin@nuenime.com",
+        p_admin_email: "admin@animeplay.com",
       });
       if (!rpcErr && rpcRes && rpcRes.success && typeof rpcRes.balance_after === "number") {
         const key = getCrystalBalanceStorageKey(userId);
@@ -492,7 +492,7 @@ export async function setCrystalBalance(
           p_amount: delta,
           p_reason: "Admin Set Balance",
           p_admin_id: "73f6e447-2f8c-4f12-ad94-a737a78e279b",
-          p_admin_email: "admin@nuenime.com",
+          p_admin_email: "admin@animeplay.com",
         });
         if (!rpcErr2 && rpcRes2 && rpcRes2.success) {
           rpcDone = true;

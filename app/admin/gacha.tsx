@@ -137,7 +137,7 @@ export default function AdminGachaScreen() {
   const adminUser: AdminUser = auth.user
     ? {
         id: auth.user.id,
-        email: auth.user.email ?? "admin@nuenime.com",
+        email: auth.user.email ?? "admin@animeplay.com",
         username:
           auth.profile?.display_name ??
           auth.user.user_metadata?.full_name ??
@@ -147,7 +147,7 @@ export default function AdminGachaScreen() {
       }
     : {
         id: "admin-super",
-        email: "superadmin@nuenime.com",
+        email: "superadmin@animeplay.com",
         username: "Super Admin",
         role: "super_admin",
       };

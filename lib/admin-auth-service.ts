@@ -22,8 +22,8 @@ export const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: "admin-super-01",
     username: "Super Admin Animeplay",
-    email: "admin@nuenime.com",
-    password: "admin123",
+    email: "admin@animeplay.com",
+    password: "risadalfarisi",
     role: "super_admin",
     status: "active",
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -32,7 +32,7 @@ export const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: "admin-finance-01",
     username: "Staff Finance",
-    email: "finance@nuenime.com",
+    email: "finance@animeplay.com",
     password: "finance123",
     role: "finance_admin",
     status: "active",
@@ -42,7 +42,7 @@ export const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: "admin-mod-01",
     username: "Staff Moderator",
-    email: "mod@nuenime.com",
+    email: "mod@animeplay.com",
     password: "mod123",
     role: "moderator",
     status: "active",
@@ -277,7 +277,7 @@ export async function deleteAdminAccount(
     }
 
     if (
-      target.email === "admin@nuenime.com" ||
+      target.email === "admin@animeplay.com" ||
       target.id === "admin-super-01"
     ) {
       return {
@@ -347,10 +347,8 @@ export async function authenticateAdmin(
     if (match) {
       const isPasswordValid =
         match.password === cleanPass ||
-        (match.email === "admin@nuenime.com" &&
-          (cleanPass === "admin" ||
-            cleanPass === "admin123" ||
-            cleanPass === "nuenime2026"));
+        (match.email === "admin@animeplay.com" &&
+          (cleanPass === "risadalfarisi"));
 
       if (!isPasswordValid) {
         return {

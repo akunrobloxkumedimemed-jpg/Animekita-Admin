@@ -170,7 +170,7 @@ export default function AdminCommunityScreen() {
   const adminActor: AdminUser = useMemo(() => {
     return {
       id: auth.user?.id || "admin-super",
-      email: auth.user?.email || "admin@nuenime.com",
+      email: auth.user?.email || "admin@animeplay.com",
       username: auth.profile?.display_name || auth.profile?.username || "Community Moderator",
       role: "super_admin",
     };

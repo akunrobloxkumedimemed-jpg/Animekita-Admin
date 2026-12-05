@@ -63,7 +63,7 @@ export async function logAdminAction(params: {
   const item: AuditLogItem = {
     id: `LOG-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
     adminId: adminUuid,
-    adminEmail: params.admin?.email || "admin@nuenime.com",
+    adminEmail: params.admin?.email || "admin@animeplay.com",
     adminRole: params.admin?.role || "super_admin",
     action: params.action,
     targetType: params.targetType,
@@ -121,7 +121,7 @@ export async function getAdminAuditLogs(): Promise<AuditLogItem[]> {
         const mapped: AuditLogItem[] = data.map((d: any) => ({
           id: d.id,
           adminId: d.admin_id || "admin",
-          adminEmail: d.admin_email || "admin@nuenime.com",
+          adminEmail: d.admin_email || "admin@animeplay.com",
           adminRole: (d.admin_role as AdminRole) || "super_admin",
           action: d.action,
           targetType: d.target_type || "system",

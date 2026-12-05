@@ -114,7 +114,7 @@ export default function AdminBordersScreen() {
       }
     : {
         id: "admin-super",
-        email: "admin@nuenime.com",
+        email: "admin@animeplay.com",
         username: "Super Admin",
         role: "super_admin",
       };

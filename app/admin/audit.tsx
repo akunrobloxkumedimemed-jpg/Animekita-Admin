@@ -51,7 +51,7 @@ export default function AdminAuditScreen() {
     if (auth.user) {
       return {
         id: auth.user.id,
-        email: auth.user.email ?? "admin@nuenime.com",
+        email: auth.user.email ?? "admin@animeplay.com",
         username:
           auth.profile?.display_name ??
           auth.user.user_metadata?.full_name ??
@@ -62,7 +62,7 @@ export default function AdminAuditScreen() {
     }
     return {
       id: "admin-super-01",
-      email: "admin@nuenime.com",
+      email: "admin@animeplay.com",
       username: "Super Admin",
       role: "super_admin",
     };
@@ -1698,7 +1698,7 @@ export default function AdminAuditScreen() {
                   <Text style={styles.formLabel}>EMAIL LOGIN *</Text>
                   <TextInput
                     style={styles.modalInput}
-                    placeholder="budi@nuenime.com"
+                    placeholder="budi@animeplay.com"
                     placeholderTextColor="#64748B"
                     autoCapitalize="none"
                     keyboardType="email-address"

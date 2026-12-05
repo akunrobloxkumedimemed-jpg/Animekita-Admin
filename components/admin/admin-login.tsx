@@ -154,7 +154,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                   />
                   <TextInput
                     style={styles.textInput}
-                    placeholder="nama@nuenime.com atau username"
+                    placeholder="nama@animeplay.com atau username"
                     placeholderTextColor="#64748B"
                     value={email}
                     onFocus={() => setFocusedInput("email")}

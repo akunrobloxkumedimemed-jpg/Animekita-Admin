@@ -80,7 +80,7 @@ export default function AdminFinanceScreen() {
 
   const mockAdmin: AdminUser = {
     id: "admin-super",
-    email: "finance@nuenime.com",
+    email: "finance@animeplay.com",
     username: "Finance Admin",
     role: "finance_admin",
   };

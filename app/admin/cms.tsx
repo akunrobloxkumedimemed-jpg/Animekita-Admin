@@ -114,13 +114,13 @@ export default function AdminBrokenStreamScreen() {
   const adminUser: AdminUser = auth.user
     ? {
         id: auth.user.id,
-        email: auth.user.email ?? "admin@nuenime.com",
+        email: auth.user.email ?? "admin@animeplay.com",
         username: auth.user.user_metadata?.username ?? auth.user.email?.split("@")[0] ?? "Admin",
         role: "super_admin",
       }
     : {
         id: "admin-super",
-        email: "superadmin@nuenime.com",
+        email: "superadmin@animeplay.com",
         username: "Super Admin",
         role: "super_admin",
       };

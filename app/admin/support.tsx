@@ -77,7 +77,7 @@ export default function AdminSupportScreen() {
 
   const currentAdmin: AdminUser = {
     id: "admin-cs",
-    email: "cs@nuenime.com",
+    email: "cs@animeplay.com",
     username: "Customer Care",
     role: "super_admin",
   };
