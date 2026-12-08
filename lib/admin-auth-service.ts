@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import type { AdminRole, AdminUser } from "@/lib/admin-service";
 import { logAdminAction } from "@/lib/admin-service";
+import { rebrand } from "@/lib/brand";
 
 export const STORAGE_ADMIN_ACCOUNTS = "animeplay.admin.registered_accounts";
 export const STORAGE_ADMIN_SESSION = "animeplay.admin.session";
@@ -68,7 +69,7 @@ export async function getAdminAccounts(): Promise<AdminAccount[]> {
       if (!error && Array.isArray(data) && data.length > 0) {
         const formatted: AdminAccount[] = data.map((d: any) => ({
           id: d.id,
-          username: d.username,
+          username: rebrand(d.username),
           email: d.email,
           password: d.password_hash,
           role: d.role as AdminRole,
@@ -90,7 +91,7 @@ export async function getAdminAccounts(): Promise<AdminAccount[]> {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        return parsed.map((a: AdminAccount) => ({ ...a, username: rebrand(a.username) }));
       }
     }
 

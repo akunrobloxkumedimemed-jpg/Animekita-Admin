@@ -17,6 +17,7 @@ import { Image } from "expo-image";
 import { AppIcon } from "@/components/app-icon";
 import { hapticLight } from "@/lib/haptics";
 import { useInstallApp } from "@/lib/pwa";
+import { rebrand } from "@/lib/brand";
 import {
   type AdminRole,
   type AdminUser,
@@ -200,7 +201,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         const stored = await AsyncStorage.getItem(STORAGE_ADMIN_SESSION);
         if (stored && isMounted) {
           const parsed = JSON.parse(stored) as AdminUser;
-          setSessionAdmin(parsed);
+          setSessionAdmin({ ...parsed, username: rebrand(parsed.username) });
         }
       } catch (err) {
         console.warn("Failed to check admin session", err);
