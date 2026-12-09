@@ -1,0 +1,85 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build and Package Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: 17
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: |
+          bun install
+
+      - name: Expo Prebuild (Generate Android Project)
+        run: |
+          bun x expo prebuild --platform android --clean
+
+      - name: Build Standalone Release APK via Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK Artifact (Workflow Backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Animekita-Admin-Android-APK
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Prepare APK for Release
+        run: |
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk Animekita-Admin.apk
+          else
+            cp android/app/build/outputs/apk/release/*.apk Animekita-Admin.apk
+          fi
+
+      - name: Publish Directly to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Animekita Admin Portal v1.0.${{ github.run_number }}"
+          body: |
+            ## Animekita Admin Portal - APK Android Release
+
+            Rilis resmi aplikasi Android Admin Animekita (Standalone Release).
+
+            - **Versi Tag**: `v1.0.${{ github.run_number }}`
+            - **Commit**: `${{ github.sha }}`
+            - **Platform**: Android (APK Standalone siap pakai)
+
+            ### Unduh dan Install
+            Unduh langsung file **`Animekita-Admin.apk`** pada lampiran aset di bawah dan install di perangkat Android Anda. Aplikasi berjalan mandiri tanpa perlu server pengembang.
+          files: Animekita-Admin.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
+          draft: false
+          prerelease: false
