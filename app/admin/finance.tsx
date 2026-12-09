@@ -675,7 +675,7 @@ _Laporan digenerate dari Admin Portal Animekita_`;
             { key: "queue", label: "Antrean Verifikasi", icon: "clipboard-check-outline", badge: globalPendingCount },
             { key: "reports", label: "Laporan & Omset", icon: "file-chart-outline" },
             { key: "packages", label: "Paket Crystal", icon: "package-variant" },
-            { key: "premium", label: "Harga Premium", icon: "crown" },
+            { key: "premium", label: "Paket Premium", icon: "crown" },
             { key: "gateways", label: "Konfigurasi Gateway", icon: "cog-outline" },
           ].map((tab) => (
             <Pressable
@@ -713,7 +713,7 @@ _Laporan digenerate dari Admin Portal Animekita_`;
             { key: "queue", label: "Antrean Verifikasi", icon: "clipboard-check-outline", badge: globalPendingCount },
             { key: "reports", label: "Laporan & Omset", icon: "file-chart-outline" },
             { key: "packages", label: "Paket Crystal", icon: "package-variant" },
-            { key: "premium", label: "Harga Premium", icon: "crown" },
+            { key: "premium", label: "Paket Premium", icon: "crown" },
             { key: "gateways", label: "Konfigurasi Gateway", icon: "cog-outline" },
           ].map((tab) => (
             <Pressable
