@@ -28,6 +28,7 @@ import {
   getAdminUsersList,
   getCrystalBalance,
   adminAdjustUserBalance,
+  adminSetUserExp,
   adminResetUserCooldown,
   adminUpdateUserRole,
   adminSwapMemberNumbers,
@@ -37,10 +38,11 @@ import {
   adminDeleteFriendship,
   adminAddFriendship,
 } from "@/lib/admin-service";
+import { getLevelProgressInfo } from "@/lib/user-level";
 import { useAnirakuAuth } from "@/providers/auth-provider";
 import { getProfileCooldownStatus, NAME_COOLDOWN_SECONDS, AVATAR_COOLDOWN_SECONDS } from "@/lib/profile-cooldown";
 
-type UserDetailTab = "role" | "cooldown" | "balance" | "status" | "history" | "friends";
+type UserDetailTab = "role" | "cooldown" | "balance" | "level" | "status" | "history" | "friends";
 
 const AVATAR_PALETTE = [
   "#8C57FF", "#38BDF8", "#10B981", "#F59E0B", "#EC4899",
@@ -136,6 +138,12 @@ export default function AdminUsersScreen() {
   const [adjustReason, setAdjustReason] = useState("");
   const [adjustMode, setAdjustMode] = useState<"add" | "deduct">("add");
   const [adjusting, setAdjusting] = useState(false);
+
+  // Level & EXP
+  const [levelMode, setLevelMode] = useState<"add" | "deduct">("add");
+  const [levelAmount, setLevelAmount] = useState("");
+  const [levelReason, setLevelReason] = useState("");
+  const [levelSaving, setLevelSaving] = useState(false);
 
   const [showCooldownModal, setShowCooldownModal] = useState(false);
   const [cooldownType, setCooldownType] = useState<"name" | "avatar" | "all">("all");
@@ -360,6 +368,58 @@ export default function AdminUsersScreen() {
     } else {
       hapticWarning();
       Alert.alert("Gagal", res.error || "Gagal menyesuaikan saldo.");
+    }
+  };
+
+  // Tambah / Kurangi Level (level dihitung dari total EXP, jadi EXP di-set ke batas bawah level tujuan)
+  const levelBaseXp = (lvl: number) => {
+    const n = Math.max(1, Math.floor(lvl)) - 1;
+    return 50 * n + (15 * n * (n - 1)) / 2;
+  };
+
+  const handleAdjustLevel = async () => {
+    if (!activeUser) return;
+    const target = activeUser;
+    const delta = parseInt(levelAmount.replace(/\D/g, ""), 10);
+    if (isNaN(delta) || delta <= 0) {
+      Alert.alert("Input Salah", "Masukkan jumlah level yang valid.");
+      return;
+    }
+    if (!levelReason.trim()) {
+      Alert.alert("Alasan Wajib", "Alasan penyesuaian level wajib diisi.");
+      return;
+    }
+    const currentLvl = getLevelProgressInfo(target.exp).level;
+    const targetLvl = Math.min(99999, Math.max(1, levelMode === "add" ? currentLvl + delta : currentLvl - delta));
+
+    setLevelSaving(true);
+    const res = await adminSetUserExp({
+      userId: target.id,
+      mode: "set",
+      amount: levelBaseXp(targetLvl),
+      reason: `${levelMode === "add" ? "Tambah" : "Kurangi"} ${delta} level: ${levelReason.trim()}`,
+      admin: adminActor,
+    });
+    setLevelSaving(false);
+
+    if (res.success) {
+      hapticSuccess();
+      Alert.alert(
+        "Level Diperbarui",
+        `Level ${target.username} berubah dari Lv.${res.oldLevel} menjadi Lv.${res.newLevel} (${res.newExp.toLocaleString("id-ID")} XP).`
+      );
+      setLevelAmount("");
+      setLevelReason("");
+      setOpenUserTabs((prev) =>
+        prev.map((u) => (u.id === target.id ? { ...u, level: res.newLevel, exp: res.newExp } : u))
+      );
+      setUsers((prev) =>
+        prev.map((u) => (u.id === target.id ? { ...u, level: res.newLevel, exp: res.newExp } : u))
+      );
+      loadUsers();
+    } else {
+      hapticWarning();
+      Alert.alert("Gagal", res.error || "Gagal mengubah level.");
     }
   };
 
@@ -1338,6 +1398,7 @@ export default function AdminUsersScreen() {
               { id: "role", label: "Manajemen Role", icon: "shield-crown" },
               { id: "cooldown", label: "Cooldown", icon: "clock-fast" },
               { id: "balance", label: "Saldo Crystal", icon: "diamond-stone" },
+              { id: "level", label: "Level & EXP", icon: "trending-up" },
               { id: "status", label: "Status Akun", icon: "account-cancel" },
               { id: "history", label: "Riwayat Pengguna", icon: "history" },
               {
@@ -1665,6 +1726,102 @@ export default function AdminUsersScreen() {
               </View>
             </View>
           )}
+
+          {/* ─── SUBTAB: LEVEL & EXP ─── */}
+          {activeDetailSubTab === "level" && (() => {
+            const curLvl = getLevelProgressInfo(activeUser.exp).level;
+            const deltaVal = parseInt((levelAmount || "0").replace(/\D/g, ""), 10) || 0;
+            const previewLvl = Math.min(99999, Math.max(1, levelMode === "add" ? curLvl + deltaVal : curLvl - deltaVal));
+            return (
+              <View style={styles.panelCard}>
+                <View style={[styles.panelHeaderRow, !isWide && styles.panelHeaderRowMobile]}>
+                  <View style={!isWide ? { width: "100%" } : undefined}>
+                    <Text style={styles.panelTitle}>Manajemen Level & EXP</Text>
+                    <Text style={styles.panelSubtitle}>
+                      Tambah atau kurangi level akun. EXP otomatis disesuaikan ke awal level tujuan dan tercatat pada Audit Log.
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.balanceControlBox}>
+                  <View style={styles.balanceDisplayCard}>
+                    <Text style={styles.balanceCardLabel}>LEVEL SAAT INI</Text>
+                    <View style={styles.balanceRow}>
+                      <AppIcon name="trending-up" size={32} color="#38BDF8" />
+                      <Text style={styles.balanceBigNumber}>{curLvl.toLocaleString("id-ID")}</Text>
+                      <Text style={styles.balanceUnitText}>({activeUser.exp.toLocaleString("id-ID")} XP)</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.balanceFormCard}>
+                    <Text style={styles.fieldLabel}>Tindakan:</Text>
+                    <View style={[styles.adjustModeRow, !isWide && { width: "100%" }]}>
+                      <Pressable
+                        onPress={() => setLevelMode("add")}
+                        style={[styles.adjustModeChip, !isWide && { flex: 1, justifyContent: "center" }, levelMode === "add" && styles.adjustModeChipAddActive]}
+                      >
+                        <AppIcon name="plus" size={15} color={levelMode === "add" ? "#FFFFFF" : "#10B981"} />
+                        <Text style={[styles.adjustModeChipText, levelMode === "add" && { color: "#FFFFFF" }]}>Tambah Level (+)</Text>
+                      </Pressable>
+
+                      <Pressable
+                        onPress={() => setLevelMode("deduct")}
+                        style={[styles.adjustModeChip, !isWide && { flex: 1, justifyContent: "center" }, levelMode === "deduct" && styles.adjustModeChipDeductActive]}
+                      >
+                        <AppIcon name="minus" size={15} color={levelMode === "deduct" ? "#FFFFFF" : "#EF4444"} />
+                        <Text style={[styles.adjustModeChipText, levelMode === "deduct" && { color: "#FFFFFF" }]}>Kurangi Level (−)</Text>
+                      </Pressable>
+                    </View>
+
+                    <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Jumlah Level:</Text>
+                    <TextInput
+                      value={levelAmount}
+                      onChangeText={setLevelAmount}
+                      placeholder="Contoh: 1 atau 10"
+                      placeholderTextColor="#64748B"
+                      keyboardType="numeric"
+                      style={styles.fieldInput}
+                    />
+
+                    <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Alasan Penyesuaian (Wajib):</Text>
+                    <TextInput
+                      value={levelReason}
+                      onChangeText={setLevelReason}
+                      placeholder="Contoh: Hadiah event / Koreksi bug EXP"
+                      placeholderTextColor="#64748B"
+                      style={styles.fieldInput}
+                    />
+
+                    {deltaVal > 0 && (
+                      <View style={styles.calcPreviewBox}>
+                        <Text style={styles.calcPreviewLabel}>Estimasi Level Setelah Penyesuaian:</Text>
+                        <Text style={styles.calcPreviewVal}>
+                          Lv.{curLvl} {levelMode === "add" ? "+" : "−"} {deltaVal} = Lv.{previewLvl} ({levelBaseXp(previewLvl).toLocaleString("id-ID")} XP)
+                        </Text>
+                      </View>
+                    )}
+
+                    <Pressable
+                      disabled={levelSaving}
+                      onPress={handleAdjustLevel}
+                      style={[
+                        styles.submitAdjustBtn,
+                        levelMode === "add" ? styles.submitAdjustBtnAdd : styles.submitAdjustBtnDeduct,
+                      ]}
+                    >
+                      <Text style={styles.submitAdjustBtnText}>
+                        {levelSaving
+                          ? "Memproses..."
+                          : levelMode === "add"
+                          ? "+ Terapkan Penambahan Level"
+                          : "− Terapkan Pengurangan Level"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            );
+          })()}
 
           {/* ─── SUBTAB 4: STATUS AKUN (BLOKIR / BUKA BLOKIR) ─── */}
           {activeDetailSubTab === "status" && (
